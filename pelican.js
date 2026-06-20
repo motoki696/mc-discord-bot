@@ -13,6 +13,26 @@ if (!PANEL_URL || !API_KEY || !SERVER_UUID) {
 
 const API_BASE = `${PANEL_URL.replace(/\/$/, '')}/api/client`;
 
+// コンテナ内では社内/etc/hostsの上書きが効かず、Pelican APIが返す
+// WebSocket接続先(Wingsノードのホスト名)が外部の無関係なパブリックIPに
+// 解決されてしまう環境がある。WINGS_DNS_OVERRIDE_HOST/IPが設定されていれば
+// その部分だけ強制的にIPへ置換してから接続する。
+const WINGS_OVERRIDE_HOST = process.env.WINGS_DNS_OVERRIDE_HOST;
+const WINGS_OVERRIDE_IP = process.env.WINGS_DNS_OVERRIDE_IP;
+
+function applyDnsOverride(socketUrl) {
+  if (!WINGS_OVERRIDE_HOST || !WINGS_OVERRIDE_IP) return socketUrl;
+  try {
+    const u = new URL(socketUrl);
+    if (u.hostname === WINGS_OVERRIDE_HOST) {
+      u.hostname = WINGS_OVERRIDE_IP;
+    }
+    return u.toString();
+  } catch {
+    return socketUrl;
+  }
+}
+
 async function apiFetch(path, options = {}) {
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
@@ -71,9 +91,10 @@ class PelicanConsole extends EventEmitter {
 
     try {
       const { token, socket } = await this._fetchWebsocketCredentials();
+      const wsUrl = applyDnsOverride(socket);
       // Node.jsのwsクライアントはデフォルトでOriginヘッダーを送らないため、
       // Wingsのallowed_originsに登録済みの値を明示的に付与する(403対策)。
-      this.ws = new WebSocket(socket, {
+      this.ws = new WebSocket(wsUrl, {
         headers: {
           Origin: process.env.PELICAN_PANEL_URL,
         },
