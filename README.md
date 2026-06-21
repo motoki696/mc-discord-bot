@@ -27,7 +27,7 @@ Pelican Egg(Node.js)として動作させる前提。Egg再インポート+本�
 | `DISCORD_CLIENT_ID` | Discord Developer PortalのクライアントID(スラッシュコマンド登録用) |
 | `DISCORD_GUILD_ID` | スラッシュコマンドを登録する対象Discordサーバー(Guild)ID |
 | `DISCORD_BRIDGE_CHANNEL_ID` | MC⇄Discordチャット連携を行うテキストチャンネルID |
-| `PELICAN_PANEL_URL` | Pelican PanelのURL。**コンテナ内で名前解決が失敗する場合はホスト名ではなくIPアドレス直指定を使うこと** |
+| `PELICAN_PANEL_URL` | Pelican PanelのURL|
 | `PELICAN_API_KEY` | 対象サーバーのSubuser(Control権限のみ)で発行したAPIキー |
 | `PELICAN_SERVER_UUID` | 制御対象サーバーのUUID |
 | `WINGS_DNS_OVERRIDE_HOST` | コンテナ内で名前解決が外部IPに誤って解決される場合の置換対象ホスト名(例: 社内WingsノードのFQDN)。使わないなら空欄 |
